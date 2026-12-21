@@ -7,6 +7,11 @@ import { affiliateResource } from "./resources/affiliate.js";
 import { affiliatesResource } from "./resources/affiliates.js";
 import { campaignsResource } from "./resources/campaigns.js";
 import { contactsResource } from "./resources/contacts.js";
+import {
+  brandingResource,
+  settingsResource,
+  signatureResource,
+} from "./resources/emailSettings.js";
 import { eventsResource } from "./resources/events.js";
 import { membersResource } from "./resources/members.js";
 import { orgResource } from "./resources/org.js";
@@ -22,6 +27,7 @@ import {
   providersResource,
   routingResource,
 } from "./resources/sending.js";
+import { snippetsResource } from "./resources/snippets.js";
 import { surveysResource } from "./resources/surveys.js";
 import { tagsResource } from "./resources/tags.js";
 import { transactionalResource } from "./resources/transactional.js";
@@ -32,7 +38,7 @@ const program = new Command();
 program
   .name("growth-cli")
   .description("CLI for the growth API")
-  .version("0.6.0")
+  .version("0.7.0")
   .option("--json", "Output as JSON", false)
   .option("--format <fmt>", "Output format: text, json, csv, yaml", "text")
   .option("--verbose", "Enable debug logging", false)
@@ -64,6 +70,10 @@ program.addCommand(eventsResource);
 program.addCommand(transactionalResource);
 program.addCommand(outreachResource);
 program.addCommand(surveysResource);
+program.addCommand(signatureResource);
+program.addCommand(snippetsResource);
+program.addCommand(brandingResource);
+program.addCommand(settingsResource);
 program.addCommand(affiliateResource);
 program.addCommand(affiliatesResource);
 program.addCommand(promoCodesResource);

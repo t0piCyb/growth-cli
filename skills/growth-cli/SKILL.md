@@ -22,6 +22,7 @@ Use the `growth-cli` skill when you need to:
 - Stores tokens in `~/.config/tokens/growth-cli.txt`.
 - Supports standard output flags such as `--json`, `--format`, `--verbose`, `--no-color`, and `--no-header`.
 - Manages sending providers, sender identities and per-stream routing.
+- Edits the email signature, shared snippets, branding and email settings.
 - Should be finalized with real resource tables after implementing resources.
 
 ## Common Use Cases
@@ -179,8 +180,8 @@ reader sees the founders twice in a row.
 `campaigns`, `workflows` and `transactional` `create` / `update` refuse a
 document that pairs the two and name the offending line. Pass
 `--allow-signature` only when that snippet block is genuinely not a signature.
-The API has no snippets endpoint, so the check reads the wording, not the
-snippet — open the snippet in the web editor when you need to know what it says.
+The check reads the wording, not the snippet: run `growth-cli snippets get <id>`
+to see what it says, and `growth-cli signature set` to change the signature.
 
 ### surveys
 
@@ -358,6 +359,46 @@ sender's optional note). When a partner sends, the partner fields are also
 saved on the contact, so emails of the workflow they start can use the same
 variables (not `@{message}`). Use `@{referralLink}` for the button so clicks
 are attributed to the partner.
+
+### signature / snippets
+
+Emails are signed by a **snippet**, a shared block referenced by id. It is read
+at send time: editing it changes every unsent email that uses it, active
+workflows included. Show the user the new text before writing it.
+
+| Command | Effect |
+| --- | --- |
+| `growth-cli signature show [--snippet <id>]` | Current signature |
+| `growth-cli signature set --text "<md>"\|--markdown <path> [--snippet <id>]` | Replace its text; logo, divider and other blocks stay |
+| `growth-cli signature show\|set --support` | Signature of support inbox replies (used when no support reply template exists) |
+| `growth-cli snippets list` / `get <id> [--export]` | Read snippets |
+| `growth-cli snippets create --name <n> --text "<md>"\|--markdown <path>` or `--file <path>` | New snippet |
+| `growth-cli snippets update <id> [--name] [--description] [--text\|--markdown\|--file]` | Writes only what is passed |
+| `growth-cli snippets delete <id> --force` | **No undo**: emails using it lose the block silently |
+
+`signature` finds the snippet whose name contains "signature". With none or
+several it stops and lists the ids; pass `--snippet <id>`. In `--text`, `\n`
+is a line break. A snippet with several text blocks needs the
+`get --export` / `update --file` round-trip.
+
+### branding / settings
+
+| Command | Effect |
+| --- | --- |
+| `growth-cli branding show` | Colors, font, corners, unsubscribe label, CSS |
+| `growth-cli branding set [--primary-color] [--background-color] [--card-color] [--text-color] [--font] [--radius] [--unsubscribe-label] [--css <path>\|--clear-css]` | Change the values passed, keep the others |
+| `growth-cli settings show [--export]` | Test recipients, storage, AI writing style, support inbox |
+| `growth-cli settings set [--test-recipients a,b] [--store-sent-emails on\|off] [--tone] [--audience] [--sample <path>] [--support-email] [--support-knowledge <path>]` | Same, for these settings |
+| `growth-cli settings set --file <path>` | Write a JSON document (branding included) |
+
+`""` resets a text value. `--test-recipients` replaces the whole list. In JSON,
+`--background-color` is `secondaryColor` and `--card-color` is `containerColor`.
+Copy the settings of one organization to another:
+
+```bash
+growth-cli --profile a settings show --export > settings.json
+growth-cli --profile b settings set --file settings.json
+```
 
 ### affiliate (tracking events)
 

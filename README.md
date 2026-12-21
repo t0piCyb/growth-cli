@@ -73,6 +73,17 @@ growth-cli outreach workflows list
 growth-cli outreach workflows enable|disable <workflow-id>
 growth-cli outreach sends [--limit 30]
 
+growth-cli signature show [--support]
+growth-cli signature set --text "**Jane Doe**\nFounder, Acme" [--snippet <id>] [--support]
+growth-cli snippets list|get <id> [--export]
+growth-cli snippets create --name Signature --markdown signature.md
+growth-cli snippets update <id> --file snippet.json
+growth-cli snippets delete <id> --force
+growth-cli branding show
+growth-cli branding set --primary-color "#0f766e" --font georgia --unsubscribe-label "Unsubscribe"
+growth-cli settings show [--export]
+growth-cli settings set --test-recipients a@example.com,b@example.com --tone "Warm and direct"
+
 growth-cli affiliate click --ref <ref>
 growth-cli affiliate signup --customer-key <key> [--ref <ref>]
 growth-cli affiliate payment --customer-key <key> [--amount 4900 --currency usd --source-id invoice_123]

@@ -7,9 +7,9 @@ import { CliError } from "./errors.js";
  * immediately followed by the snippet's "Blandine et Pilou, fondateurs de
  * amencolors.com".
  *
- * The API exposes no snippets endpoint, so the CLI cannot read what a snippet
- * actually says; it refuses the pairing instead, and `--allow-signature`
- * overrides when the snippet is not a signature.
+ * The check reads the document only, without fetching the snippet, so it cannot
+ * tell a signature from another block: it refuses the pairing, and
+ * `--allow-signature` overrides when the snippet is not a signature.
  */
 
 /** Attribution wording — the half a signature snippet repeats. */
