@@ -7,6 +7,19 @@ interface JsonEnvelope {
   meta?: { total?: number; page?: number };
 }
 
+// The reader closed the pipe early (`| head`): stop quietly.
+process.stdout.on("error", (err: NodeJS.ErrnoException) => {
+  process.exit(err.code === "EPIPE" ? 0 : 1);
+});
+
+/**
+ * Print a line. Not console.log: once process.stdout has been touched, Bun (1.4.0) makes a piped stdout non-blocking
+ * and console.log drops everything past the first 64 KB. process.stdout.write waits for the reader.
+ */
+export function print(line: string): void {
+  process.stdout.write(`${line}\n`);
+}
+
 export function output(
   data: unknown,
   opts: { json?: boolean; format?: string; fields?: string[]; noHeader?: boolean } = {},
@@ -34,21 +47,21 @@ function printJson(data: unknown): void {
   if (Array.isArray(data)) {
     envelope.meta = { total: data.length };
   }
-  console.log(JSON.stringify(envelope, null, 2));
+  print(JSON.stringify(envelope, null, 2));
 }
 
 function printText(data: unknown, fields?: string[], noHeader?: boolean): void {
   if (Array.isArray(data)) {
     if (data.length === 0) {
-      console.log(pc.dim("(no results)"));
+      print(pc.dim("(no results)"));
       return;
     }
     printTable(data as Record<string, unknown>[], fields, noHeader);
-    console.log(pc.dim(`\n${data.length} result${data.length === 1 ? "" : "s"}`));
+    print(pc.dim(`\n${data.length} result${data.length === 1 ? "" : "s"}`));
   } else if (typeof data === "object" && data !== null) {
     printKeyValue(data as Record<string, unknown>);
   } else {
-    console.log(String(data));
+    print(String(data));
   }
 }
 
@@ -57,7 +70,7 @@ function printKeyValue(obj: Record<string, unknown>): void {
   for (const [k, v] of Object.entries(obj)) {
     const label = pc.bold(k.padEnd(maxKey));
     const val = formatValue(v);
-    console.log(`  ${label}  ${val}`);
+    print(`  ${label}  ${val}`);
   }
 }
 
@@ -97,8 +110,8 @@ function printTable(
 
   if (!noHeader) {
     const header = cols.map((c, i) => pc.bold(pc.white(c.padEnd(widths[i] ?? 10)))).join("  ");
-    console.log(header);
-    console.log(pc.dim(widths.map((w) => "\u2500".repeat(w)).join("  ")));
+    print(header);
+    print(pc.dim(widths.map((w) => "\u2500".repeat(w)).join("  ")));
   }
 
   for (const row of rows) {
@@ -112,7 +125,7 @@ function printTable(
       const padding = w - raw.length;
       return formatted + " ".repeat(padding > 0 ? padding : 0);
     });
-    console.log(line.join("  "));
+    print(line.join("  "));
   }
 }
 
@@ -122,7 +135,7 @@ function stripAnsi(s: string): string {
 
 function printCsv(data: unknown, fields?: string[], noHeader?: boolean): void {
   if (!Array.isArray(data)) {
-    console.log(JSON.stringify(data));
+    print(JSON.stringify(data));
     return;
   }
   if (data.length === 0) return;
@@ -130,11 +143,11 @@ function printCsv(data: unknown, fields?: string[], noHeader?: boolean): void {
   const cols = fields ?? Object.keys((data[0] as Record<string, unknown>) ?? {});
 
   if (!noHeader) {
-    console.log(cols.join(","));
+    print(cols.join(","));
   }
 
   for (const row of data as Record<string, unknown>[]) {
-    console.log(cols.map((c) => csvEscape(String(row[c] ?? ""))).join(","));
+    print(cols.map((c) => csvEscape(String(row[c] ?? ""))).join(","));
   }
 }
 
@@ -150,19 +163,19 @@ function printYaml(data: unknown, indent: number): void {
   if (Array.isArray(data)) {
     for (const item of data) {
       if (typeof item === "object" && item !== null) {
-        console.log(`${pad}-`);
+        print(`${pad}-`);
         printYaml(item, indent + 1);
       } else {
-        console.log(`${pad}- ${String(item)}`);
+        print(`${pad}- ${String(item)}`);
       }
     }
   } else if (typeof data === "object" && data !== null) {
     for (const [k, v] of Object.entries(data)) {
       if (typeof v === "object" && v !== null) {
-        console.log(`${pad}${k}:`);
+        print(`${pad}${k}:`);
         printYaml(v, indent + 1);
       } else {
-        console.log(`${pad}${k}: ${String(v)}`);
+        print(`${pad}${k}: ${String(v)}`);
       }
     }
   }

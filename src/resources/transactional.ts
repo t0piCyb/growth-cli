@@ -2,7 +2,7 @@ import { Command } from "commander";
 import { client } from "../lib/client.js";
 import { handleError } from "../lib/errors.js";
 import { readJsonDocument } from "../lib/jsonFile.js";
-import { output } from "../lib/output.js";
+import { output, print } from "../lib/output.js";
 import { assertNoDuplicateSignature } from "../lib/signature.js";
 import { globalFlags } from "../lib/config.js";
 
@@ -125,7 +125,7 @@ transactionalResource
       )) as { transactional?: any };
 
       if (opts.export) {
-        console.log(
+        print(
           JSON.stringify(toAuthoringDoc(data.transactional), null, 2),
         );
         return;

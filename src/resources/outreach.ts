@@ -3,7 +3,7 @@ import { client } from "../lib/client.js";
 import { globalFlags } from "../lib/config.js";
 import { CliError, handleError } from "../lib/errors.js";
 import { readJsonDocument } from "../lib/jsonFile.js";
-import { output } from "../lib/output.js";
+import { output, print } from "../lib/output.js";
 import { assertNoDuplicateSignature } from "../lib/signature.js";
 
 /**
@@ -87,9 +87,9 @@ outreachResource
         output(data, { json: true });
         return;
       }
-      console.log("Templates");
+      print("Templates");
       output((data.templates ?? []).map(templateRow), { format: opts.format });
-      console.log("\nWorkflows");
+      print("\nWorkflows");
       output((data.workflows ?? []).map(workflowRow), { format: opts.format });
     } catch (err) {
       handleError(err, opts.json);
@@ -133,7 +133,7 @@ templates
       const template = (data.templates ?? []).find((row) => row.id === id);
       if (!template) throw new CliError(404, "Template not found");
       if (opts.export) {
-        console.log(JSON.stringify(toAuthoringDoc(template), null, 2));
+        print(JSON.stringify(toAuthoringDoc(template), null, 2));
         return;
       }
       output(template, { json: opts.json, format: opts.format });

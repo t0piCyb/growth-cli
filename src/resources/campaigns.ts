@@ -4,7 +4,7 @@ import { client } from "../lib/client.js";
 import { globalFlags } from "../lib/config.js";
 import { CliError, handleError } from "../lib/errors.js";
 import { readJsonDocument } from "../lib/jsonFile.js";
-import { output } from "../lib/output.js";
+import { output, print } from "../lib/output.js";
 import { assertNoDuplicateSignature } from "../lib/signature.js";
 import { parseDate, splitList } from "../lib/values.js";
 
@@ -160,7 +160,7 @@ campaignsResource
         `/email/campaigns/${encodeURIComponent(campaignId)}`,
       )) as { campaign?: any };
       if (opts.export) {
-        console.log(JSON.stringify(toAuthoringDoc(data.campaign), null, 2));
+        print(JSON.stringify(toAuthoringDoc(data.campaign), null, 2));
         return;
       }
       output(wantsJson(opts) ? data : (data.campaign ?? data), {

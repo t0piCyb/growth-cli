@@ -2,7 +2,7 @@ import { Command } from "commander";
 import { client } from "../lib/client.js";
 import { CliError, handleError } from "../lib/errors.js";
 import { readJsonDocument } from "../lib/jsonFile.js";
-import { output } from "../lib/output.js";
+import { output, print } from "../lib/output.js";
 import { assertNoDuplicateSignature } from "../lib/signature.js";
 import { globalFlags } from "../lib/config.js";
 
@@ -179,7 +179,7 @@ workflowsResource
       )) as { workflow?: any };
 
       if (opts.export) {
-        console.log(JSON.stringify(toAuthoringDoc(data.workflow), null, 2));
+        print(JSON.stringify(toAuthoringDoc(data.workflow), null, 2));
         // Re-importing renumbers steps in tree order, so legacy jump targets
         // (which point at absolute step orders) can end up on another step.
         const jumps = (data.workflow?.steps ?? []).filter(
